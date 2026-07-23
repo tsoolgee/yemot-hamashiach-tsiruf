@@ -5,44 +5,80 @@
 <title>צירוף מספרים - ימות המשיח</title>
 <style>
   :root{
-    --bg:#0f1115; --panel:#1a1d24; --border:#2a2e38;
-    --accent:#4f8cff; --accent2:#3bd67a; --err:#ff5b5b;
-    --text:#e8e9ec; --muted:#9aa0ab;
+    --bg:#f3f5f9;
+    --text:#22262e; --muted:#6b7280;
+    --border:#e3e6ec;
+
+    --blue:#2f6fed; --blue-tint:#eaf1ff;
+    --purple:#8b5cf6; --purple-tint:#f3edff;
+    --amber:#e8973b; --amber-tint:#fff4e6;
+    --teal:#0d9488; --teal-tint:#e6faf7;
+    --green:#1f9d55; --green-tint:#e9fbef;
+    --red:#e0433f;
   }
   *{box-sizing:border-box}
   body{
     background:var(--bg); color:var(--text);
     font-family:'Segoe UI',Arial,sans-serif;
-    max-width:720px; margin:0 auto; padding:24px 16px;
+    max-width:760px; margin:0 auto; padding:24px 16px 48px;
   }
-  h1{font-size:20px; margin-bottom:4px}
-  p.sub{color:var(--muted); margin-top:0; font-size:14px}
-  .panel{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px}
+  h1{font-size:22px; margin-bottom:4px}
+  p.sub{color:var(--muted); margin-top:0; font-size:14px; margin-bottom:20px}
   label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
-  input[type=text], textarea{
-    width:100%; background:#0f1218; border:1px solid var(--border); border-radius:6px;
+  input[type=text], textarea, select{
+    width:100%; background:#ffffff; border:1px solid var(--border); border-radius:6px;
     color:var(--text); padding:10px; font-size:14px; font-family:inherit; resize:vertical;
   }
+  input[type=text]:focus, textarea:focus, select:focus{outline:none; border-color:var(--blue)}
   textarea{min-height:110px}
   .row{margin-bottom:14px}
+  .row:last-child{margin-bottom:0}
   .row.two{display:flex; gap:12px}
   .row.two > div{flex:1}
-  button{
-    background:var(--accent); color:#fff; border:none; border-radius:6px;
-    padding:10px 18px; font-size:14px; cursor:pointer; font-weight:600;
+
+  .section{
+    border-radius:12px; padding:18px 20px; margin-bottom:16px;
+    border:1px solid transparent; box-shadow:0 1px 2px rgba(20,20,40,.04);
   }
+  .section h2{font-size:14px; margin:0 0 14px; display:flex; align-items:center; gap:8px; letter-spacing:.2px}
+  .section.blue  {background:var(--blue-tint);  border-color:#d7e3fd}
+  .section.blue h2  {color:var(--blue)}
+  .section.purple{background:var(--purple-tint); border-color:#e4d8fd}
+  .section.purple h2{color:var(--purple)}
+  .section.amber {background:var(--amber-tint); border-color:#fbe0b8}
+  .section.amber h2 {color:var(--amber)}
+  .section.teal  {background:var(--teal-tint);  border-color:#bfe9e2}
+  .section.teal h2  {color:var(--teal)}
+  .section.green {background:var(--green-tint); border-color:#c7ecd3}
+  .section.green h2 {color:var(--green)}
+
+  button{
+    border:none; border-radius:7px; padding:10px 18px; font-size:14px;
+    cursor:pointer; font-weight:600; color:#fff; background:var(--blue);
+  }
+  button:hover{filter:brightness(1.07)}
   button:disabled{opacity:.5; cursor:not-allowed}
-  button.secondary{background:transparent; border:1px solid var(--border); color:var(--text)}
-  table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px}
-  th,td{padding:8px; text-align:right; border-bottom:1px solid var(--border)}
-  th{color:var(--muted); font-weight:600}
-  .ok{color:var(--accent2)}
-  .bad{color:var(--err)}
-  .progress{color:var(--muted); font-size:13px; margin-top:8px}
-  .note{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.6}
-  .radio-opt{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); margin-bottom:8px; cursor:pointer}
+  button.secondary{background:#fff; border:1px solid; color:inherit}
+  .section.blue button.secondary{border-color:var(--blue); color:var(--blue)}
+  .section.purple button.secondary{border-color:var(--purple); color:var(--purple)}
+  .section.teal button.secondary{border-color:var(--teal); color:var(--teal)}
+  .section.amber button{background:var(--amber)}
+  .section.teal button.secondary{background:#fff}
+  #runBtn{background:var(--green); font-size:15px; padding:12px 22px}
+  #clearBtn{border-color:var(--muted); color:var(--muted)}
+
+  table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; background:#fff; border-radius:8px; overflow:hidden}
+  th,td{padding:9px 10px; text-align:right; border-bottom:1px solid var(--border)}
+  th{color:var(--muted); font-weight:600; background:#fafbfd}
+  tr:hover td{background:#fafbfd}
+  .ok{color:var(--green); font-weight:600}
+  .bad{color:var(--red); font-weight:600}
+  .progress{color:var(--muted); font-size:13px; margin-top:10px}
+  .note{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.6}
+  .radio-opt{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); margin-bottom:10px; cursor:pointer}
+  .radio-opt:last-child{margin-bottom:0}
   .radio-opt input{margin:0}
-  code{background:#0f1218; padding:1px 5px; border-radius:4px; font-size:12px}
+  code{background:#eef0f4; padding:1px 5px; border-radius:4px; font-size:12px; color:#3b3f46}
 </style>
 </head>
 <body>
@@ -50,7 +86,8 @@
 <h1>צירוף מספרים לרשימה - ימות המשיח</h1>
 <p class="sub">מכניסים טוקן, בוחרים תבנית, מזינים/מייבאים מספרים, בוחרים שיטת הוספה (אחד-אחד או מרוכז), מסמנים מי להוסיף - והכלי מבצע את הצירוף.</p>
 
-<div class="panel">
+<div class="section blue">
+  <h2>🔑 חיבור למערכת</h2>
   <div class="row two">
     <div>
       <label>טוקן (Token / API_KEY)</label>
@@ -65,7 +102,10 @@
     <button class="secondary" id="loadTemplatesBtn" type="button">טען רשימת תבניות (GetTemplates)</button>
     <span class="note" id="templatesStatus"></span>
   </div>
+</div>
 
+<div class="section purple">
+  <h2>📋 רשימת מספרים</h2>
   <div class="row">
     <label>מספרים ושמות - שורה לכל מספר, בפורמט: מספר,שם</label>
     <textarea id="phones" placeholder="0501234567, ישראל ישראלי
@@ -82,7 +122,10 @@
       הקובץ יתווסף לרשימה הקיימת למעלה.
     </div>
   </div>
+</div>
 
+<div class="section amber">
+  <h2>⚙️ אפשרויות</h2>
   <div class="row">
     <label>מידע נוסף - moreinfo (אופציונלי, יוחל על כולם)</label>
     <input type="text" id="moreinfo" placeholder="לא חובה">
@@ -97,7 +140,10 @@
     <label class="radio-opt"><input type="radio" name="method" value="single" checked> הוספה אחד-אחד (UpdateTemplateEntry) - כל מספר בקריאה נפרדת, מציג סטטוס מדויק לכל מספר</label>
     <label class="radio-opt"><input type="radio" name="method" value="bulk"> העלאה מרוכזת (UploadPhoneList) - קריאה אחת לכל הרשימה, מהיר יותר לכמויות גדולות</label>
   </div>
+</div>
 
+<div class="section teal">
+  <h2>👀 תצוגה מקדימה</h2>
   <button class="secondary" id="previewBtn" type="button">טען לתצוגה מקדימה</button>
   <span class="note" id="previewStatus"></span>
 
@@ -108,7 +154,10 @@
     </tr></thead>
     <tbody id="previewBody"></tbody>
   </table>
+</div>
 
+<div class="section green">
+  <h2>🚀 ביצוע</h2>
   <button id="runBtn">בצע צירוף</button>
   <button class="secondary" id="clearBtn" type="button">נקה תוצאות</button>
 
@@ -118,12 +167,12 @@
     <thead><tr><th>מספר</th><th>שם</th><th>סטטוס</th><th>פרטים</th></tr></thead>
     <tbody id="resultsBody"></tbody>
   </table>
+</div>
 
-  <div class="note">
-    * הכלי שולח בקשות ישירות מהדפדפן ל-<code>UpdateTemplateEntry</code> (הוספה אחד-אחד) או ל-<code>UploadPhoneList</code> (העלאה מרוכזת), בהתאם לשיטה שנבחרה.
-    אם הבקשות נחסמות (שגיאת CORS/רשת), ייתכן שהדפדפן או הרשת (למשל NetFree) חוסמים קריאות ישירות מהאתר - במקרה כזה אפשר להריץ את הכלי כקובץ מקומי
-    או לבדוק את הטוקן דרך כתובת בודדת בדפדפן.
-  </div>
+<div class="note" style="text-align:center">
+  * הכלי שולח בקשות ישירות מהדפדפן ל-<code>UpdateTemplateEntry</code> (הוספה אחד-אחד) או ל-<code>UploadPhoneList</code> (העלאה מרוכזת), בהתאם לשיטה שנבחרה.
+  אם הבקשות נחסמות (שגיאת CORS/רשת), ייתכן שהדפדפן או הרשת (למשל NetFree) חוסמים קריאות ישירות מהאתר - במקרה כזה אפשר להריץ את הכלי כקובץ מקומי
+  או לבדוק את הטוקן דרך כתובת בודדת בדפדפן.
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
