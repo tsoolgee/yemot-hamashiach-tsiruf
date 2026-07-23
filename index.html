@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>צירוף מספרים - ימות המשיח</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#1a1d24; --border:#2a2e38;
+    --accent:#4f8cff; --accent2:#3bd67a; --err:#ff5b5b;
+    --text:#e8e9ec; --muted:#9aa0ab;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',Arial,sans-serif;
+    max-width:720px; margin:0 auto; padding:24px 16px;
+  }
+  h1{font-size:20px; margin-bottom:4px}
+  p.sub{color:var(--muted); margin-top:0; font-size:14px}
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px}
+  label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+  input[type=text], textarea{
+    width:100%; background:#0f1218; border:1px solid var(--border); border-radius:6px;
+    color:var(--text); padding:10px; font-size:14px; font-family:inherit; resize:vertical;
+  }
+  textarea{min-height:110px}
+  .row{margin-bottom:14px}
+  .row.two{display:flex; gap:12px}
+  .row.two > div{flex:1}
+  button{
+    background:var(--accent); color:#fff; border:none; border-radius:6px;
+    padding:10px 18px; font-size:14px; cursor:pointer; font-weight:600;
+  }
+  button:disabled{opacity:.5; cursor:not-allowed}
+  button.secondary{background:transparent; border:1px solid var(--border); color:var(--text)}
+  table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px}
+  th,td{padding:8px; text-align:right; border-bottom:1px solid var(--border)}
+  th{color:var(--muted); font-weight:600}
+  .ok{color:var(--accent2)}
+  .bad{color:var(--err)}
+  .progress{color:var(--muted); font-size:13px; margin-top:8px}
+  .note{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.6}
+  .radio-opt{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); margin-bottom:8px; cursor:pointer}
+  .radio-opt input{margin:0}
+  code{background:#0f1218; padding:1px 5px; border-radius:4px; font-size:12px}
+</style>
+</head>
+<body>
+
+<h1>צירוף מספרים לרשימה - ימות המשיח</h1>
+<p class="sub">מכניסים טוקן, בוחרים תבנית, מזינים/מייבאים מספרים, בוחרים שיטת הוספה (אחד-אחד או מרוכז), מסמנים מי להוסיף - והכלי מבצע את הצירוף.</p>
+
+<div class="panel">
+  <div class="row two">
+    <div>
+      <label>טוקן (Token / API_KEY)</label>
+      <input type="text" id="token" placeholder="הדבק כאן את הטוקן">
+    </div>
+    <div>
+      <label>תבנית (templateId)</label>
+      <select id="templateId"><option value="">טען תבניות תחילה ⟶</option></select>
+    </div>
+  </div>
+  <div class="row">
+    <button class="secondary" id="loadTemplatesBtn" type="button">טען רשימת תבניות (GetTemplates)</button>
+    <span class="note" id="templatesStatus"></span>
+  </div>
+
+  <div class="row">
+    <label>מספרים ושמות - שורה לכל מספר, בפורמט: מספר,שם</label>
+    <textarea id="phones" placeholder="0501234567, ישראל ישראלי
+0521112222, דוד כהן
+0533334444, שרה לוי"></textarea>
+    <div class="note">אם אין שם למספר מסוים - אפשר להשאיר רק את המספר בשורה (בלי פסיק). אפשר גם למלא את זה אוטומטית מקובץ אקסל למטה.</div>
+  </div>
+
+  <div class="row">
+    <label>ייבוא מאקסל / CSV</label>
+    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+    <div class="note">
+      עמודה ראשונה = מספר טלפון, עמודה שנייה (אופציונלית) = שם. אם השורה הראשונה נראית ככותרת (למשל "טלפון", "שם") היא תדולג אוטומטית.
+      הקובץ יתווסף לרשימה הקיימת למעלה.
+    </div>
+  </div>
+
+  <div class="row">
+    <label>מידע נוסף - moreinfo (אופציונלי, יוחל על כולם)</label>
+    <input type="text" id="moreinfo" placeholder="לא חובה">
+  </div>
+
+  <div class="row">
+    <label class="radio-opt"><input type="checkbox" id="unblocked" checked> להוסיף כ"פתוח" (לא חסום) - חובה אם הקו מוגדר במדיניות WHITELIST כדי שהמספרים יוכלו להיכנס מיד</label>
+  </div>
+
+  <div class="row">
+    <label>שיטת הוספה</label>
+    <label class="radio-opt"><input type="radio" name="method" value="single" checked> הוספה אחד-אחד (UpdateTemplateEntry) - כל מספר בקריאה נפרדת, מציג סטטוס מדויק לכל מספר</label>
+    <label class="radio-opt"><input type="radio" name="method" value="bulk"> העלאה מרוכזת (UploadPhoneList) - קריאה אחת לכל הרשימה, מהיר יותר לכמויות גדולות</label>
+  </div>
+
+  <button class="secondary" id="previewBtn" type="button">טען לתצוגה מקדימה</button>
+  <span class="note" id="previewStatus"></span>
+
+  <table id="previewTable" style="display:none">
+    <thead><tr>
+      <th style="width:32px"><input type="checkbox" id="selectAll" checked></th>
+      <th>מספר</th><th>שם</th>
+    </tr></thead>
+    <tbody id="previewBody"></tbody>
+  </table>
+
+  <button id="runBtn">בצע צירוף</button>
+  <button class="secondary" id="clearBtn" type="button">נקה תוצאות</button>
+
+  <div class="progress" id="progress"></div>
+
+  <table id="resultsTable" style="display:none">
+    <thead><tr><th>מספר</th><th>שם</th><th>סטטוס</th><th>פרטים</th></tr></thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <div class="note">
+    * הכלי שולח בקשות ישירות מהדפדפן ל-<code>UpdateTemplateEntry</code> (הוספה אחד-אחד) או ל-<code>UploadPhoneList</code> (העלאה מרוכזת), בהתאם לשיטה שנבחרה.
+    אם הבקשות נחסמות (שגיאת CORS/רשת), ייתכן שהדפדפן או הרשת (למשל NetFree) חוסמים קריאות ישירות מהאתר - במקרה כזה אפשר להריץ את הכלי כקובץ מקומי
+    או לבדוק את הטוקן דרך כתובת בודדת בדפדפן.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const excelFile = document.getElementById('excelFile');
+const phonesTextarea = document.getElementById('phones');
+phonesTextarea.addEventListener('input', () => {
+  previewBody.innerHTML = '';
+  previewTable.style.display = 'none';
+  previewStatus.textContent = '';
+});
+
+function looksLikePhone(val){
+  const s = String(val).replace(/[\s-]/g, '');
+  return /^0?\d{7,10}$/.test(s);
+}
+
+excelFile.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data, { type: 'array' });
+    const firstSheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[firstSheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+
+    if(!rows.length){
+      alert('הקובץ ריק או שלא ניתן היה לקרוא ממנו נתונים');
+      return;
+    }
+
+    let startIndex = 0;
+    // דילוג על שורת כותרת אם העמודה הראשונה לא נראית כמספר טלפון
+    if(rows[0] && rows[0][0] && !looksLikePhone(rows[0][0])){
+      startIndex = 1;
+    }
+
+    const parsedLines = [];
+    for(let i = startIndex; i < rows.length; i++){
+      const row = rows[i];
+      if(!row || row.length === 0) continue;
+      const phone = String(row[0] || '').trim();
+      const name = String(row[1] || '').trim();
+      if(!phone) continue;
+      parsedLines.push(name ? `${phone},${name}` : phone);
+    }
+
+    if(!parsedLines.length){
+      alert('לא נמצאו מספרי טלפון תקינים בקובץ');
+      return;
+    }
+
+    const existing = phonesTextarea.value.trim();
+    phonesTextarea.value = existing ? existing + '\n' + parsedLines.join('\n') : parsedLines.join('\n');
+
+    alert(`נוספו ${parsedLines.length} מספרים מהקובץ לרשימה.`);
+    excelFile.value = '';
+  } catch (err) {
+    alert('שגיאה בקריאת הקובץ: ' + err.message);
+  }
+});
+
+const previewBtn = document.getElementById('previewBtn');
+const previewStatus = document.getElementById('previewStatus');
+const previewTable = document.getElementById('previewTable');
+const previewBody = document.getElementById('previewBody');
+const selectAll = document.getElementById('selectAll');
+
+function parseEntries(){
+  const raw = document.getElementById('phones').value.trim();
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  return lines.map(line => {
+    const [phonePart, ...nameParts] = line.split(',');
+    return {
+      phone: (phonePart || '').trim(),
+      name: nameParts.join(',').trim()
+    };
+  }).filter(e => e.phone);
+}
+
+function buildPreview(){
+  const entries = parseEntries();
+  previewBody.innerHTML = '';
+  if(!entries.length){
+    previewTable.style.display = 'none';
+    previewStatus.textContent = 'לא נמצאו מספרים ברשימה.';
+    return entries;
+  }
+  entries.forEach((entry, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="checkbox" class="rowCheck" data-idx="${i}" checked></td><td>${entry.phone}</td><td>${entry.name || '-'}</td>`;
+    previewBody.appendChild(tr);
+  });
+  previewTable.style.display = '';
+  selectAll.checked = true;
+  previewStatus.textContent = `נטענו ${entries.length} מספרים לתצוגה מקדימה.`;
+  return entries;
+}
+
+previewBtn.addEventListener('click', buildPreview);
+
+selectAll.addEventListener('change', () => {
+  document.querySelectorAll('.rowCheck').forEach(cb => cb.checked = selectAll.checked);
+});
+
+function getCheckedEntries(){
+  const allEntries = parseEntries();
+  const checks = document.querySelectorAll('.rowCheck');
+  if(!checks.length){
+    // אין תצוגה מקדימה - משתמשים בכל הרשימה
+    return allEntries;
+  }
+  const checkedIdx = new Set();
+  checks.forEach(cb => { if(cb.checked) checkedIdx.add(Number(cb.dataset.idx)); });
+  return allEntries.filter((e, i) => checkedIdx.has(i));
+}
+
+const loadTemplatesBtn = document.getElementById('loadTemplatesBtn');
+const templatesStatus = document.getElementById('templatesStatus');
+const templateSelect = document.getElementById('templateId');
+
+loadTemplatesBtn.addEventListener('click', async () => {
+  const token = document.getElementById('token').value.trim();
+  if(!token){
+    alert('נא להזין טוקן קודם');
+    return;
+  }
+  templatesStatus.textContent = 'טוען...';
+  loadTemplatesBtn.disabled = true;
+  try {
+    const url = `https://www.call2all.co.il/ym/api/GetTemplates?token=${encodeURIComponent(token)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if(data.responseStatus !== 'OK' || !Array.isArray(data.templates)){
+      templatesStatus.textContent = 'שגיאה: ' + (data.message || JSON.stringify(data));
+      loadTemplatesBtn.disabled = false;
+      return;
+    }
+    templateSelect.innerHTML = '';
+    data.templates.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.templateId;
+      const desc = t.description ? t.description : (t.customerDefault ? 'ברירת מחדל' : ('תבנית ' + t.templateId));
+      opt.textContent = `${desc} (id: ${t.templateId}, ${t.entriesCount ?? 0} מספרים)`;
+      templateSelect.appendChild(opt);
+    });
+    templatesStatus.textContent = `נטענו ${data.templates.length} תבניות.`;
+  } catch (err) {
+    templatesStatus.textContent = 'שגיאת רשת: ' + err.message;
+  }
+  loadTemplatesBtn.disabled = false;
+});
+
+const runBtn = document.getElementById('runBtn');
+const clearBtn = document.getElementById('clearBtn');
+const progressEl = document.getElementById('progress');
+const table = document.getElementById('resultsTable');
+const tbody = document.getElementById('resultsBody');
+
+clearBtn.addEventListener('click', () => {
+  tbody.innerHTML = '';
+  table.style.display = 'none';
+  progressEl.textContent = '';
+});
+
+function addRow(phone, ok, detail, name){
+  table.style.display = '';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${phone}</td><td>${name || '-'}</td><td class="${ok ? 'ok' : 'bad'}">${ok ? 'הצליח' : 'נכשל'}</td><td>${detail}</td>`;
+  tbody.appendChild(tr);
+}
+
+async function addPhonesBulk(token, templateId, entries, moreinfo, blocked){
+  const dataLines = entries.map(e => {
+    const parts = [e.phone, e.name || ''];
+    if(moreinfo) parts.push(moreinfo);
+    return parts.join(',');
+  });
+  const body = new URLSearchParams({
+    token: token,
+    templateId: templateId,
+    data: dataLines.join('\n'),
+    nameColumns: '1',
+    delimiter: ',',
+    updateType: 'UPDATE',
+    blocked: blocked ? '1' : '0'
+  });
+
+  try {
+    const res = await fetch('https://www.call2all.co.il/ym/api/UploadPhoneList', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    return { responseStatus: 'ERROR', message: 'שגיאת רשת: ' + err.message };
+  }
+}
+
+async function addPhone(token, templateId, phone, name, moreinfo, blocked){
+  const params = new URLSearchParams({
+    token: token,
+    templateId: templateId,
+    phone: phone,
+    blocked: blocked ? '1' : '0'
+  });
+  if(name) params.set('name', name);
+  if(moreinfo) params.set('moreinfo', moreinfo);
+
+  const url = `https://www.call2all.co.il/ym/api/UpdateTemplateEntry?${params.toString()}`;
+
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    const success = !/error/i.test(text) && res.ok;
+    return { ok: success, detail: text.slice(0, 200) };
+  } catch (err) {
+    return { ok: false, detail: 'שגיאת רשת: ' + err.message };
+  }
+}
+
+runBtn.addEventListener('click', async () => {
+  const token = document.getElementById('token').value.trim();
+  const templateId = document.getElementById('templateId').value.trim();
+  const moreinfo = document.getElementById('moreinfo').value.trim();
+  const method = document.querySelector('input[name="method"]:checked').value;
+  const blocked = !document.getElementById('unblocked').checked; // מסומן = פתוח = blocked false
+
+  if(!previewBody.children.length){
+    buildPreview();
+  }
+
+  const entries = getCheckedEntries();
+
+  if(!token || !templateId || !entries.length){
+    alert('נא למלא טוקן, לבחור תבנית, ולסמן לפחות מספר אחד');
+    return;
+  }
+
+  tbody.innerHTML = '';
+  table.style.display = '';
+  runBtn.disabled = true;
+
+  if(method === 'single'){
+    for(let i = 0; i < entries.length; i++){
+      const { phone, name } = entries[i];
+      progressEl.textContent = `מעבד ${i + 1} מתוך ${entries.length}: ${phone}${name ? ' (' + name + ')' : ''}`;
+      const result = await addPhone(token, templateId, phone, name, moreinfo, blocked);
+      addRow(phone, result.ok, result.detail, name);
+      await new Promise(r => setTimeout(r, 300)); // הפסקה קצרה בין קריאות
+    }
+    progressEl.textContent = `הסתיים: ${entries.length} מספרים עובדו (אחד-אחד).`;
+  } else {
+    progressEl.textContent = `שולח העלאה מרוכזת של ${entries.length} מספרים...`;
+    const result = await addPhonesBulk(token, templateId, entries, moreinfo, blocked);
+    if(result.responseStatus === 'OK' || result.message === 'ok'){
+      addRow('הכל', true, `נוספו: ${result.totalInserted ?? '-'}, עודכנו: ${result.totalUpdated ?? '-'}, הוסרו: ${result.totalRemoved ?? '-'}`, `סה"כ נותחו: ${result.totalParsed ?? entries.length}`);
+      if(Array.isArray(result.rejectedRecords) && result.rejectedRecords.length){
+        result.rejectedRecords.forEach(r => {
+          addRow(r.phone, false, `נדחה: ${r.errorState} (שורה ${r.originalRowNumber})`, r.name || '-');
+        });
+      }
+      progressEl.textContent = `הסתיים: העלאה מרוכזת בוצעה.`;
+    } else {
+      addRow('-', false, JSON.stringify(result), '-');
+      progressEl.textContent = `נכשל: ${result.message || 'שגיאה לא ידועה'}`;
+    }
+  }
+
+  runBtn.disabled = false;
+});
+</script>
+
+</body>
+</html>
